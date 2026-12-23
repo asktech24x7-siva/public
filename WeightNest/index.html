@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#073B73">
+  <meta name="description" content="WeightNest by ASKTech – A simple family weight tracker for recording and organising body measurements for multiple family members.">
+  <meta property="og:title" content="WeightNest – Your Family's Wellness, in One Place">
+  <meta property="og:description" content="A simple way to record and organise weight measurements for your family. Export your records and analyse them your way.">
+  <meta property="og:type" content="website">
+  <title>WeightNest – Family Weight Tracker | ASKTech</title>
+
+  <style>
+    :root {
+      --navy: #073B73;
+      --blue: #078BD3;
+      --green: #35B928;
+      --green-dark: #218A27;
+      --pale: #F0F8FF;
+      --green-pale: #F1FAEF;
+      --ink: #172B4D;
+      --muted: #64748B;
+      --line: #E4EBF4;
+      --white: #FFFFFF;
+      --shadow: 0 12px 35px rgba(7,59,115,.07);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--ink); background: var(--white);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.7;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+
+    .site-header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,.94); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      min-height: 76px; display: flex; align-items: center;
+      justify-content: space-between; gap: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: linear-gradient(145deg, var(--navy), var(--blue));
+      display: grid; place-items: center; color: white;
+      font-size: 25px; font-weight: 800;
+    }
+    .brand-name {
+      color: var(--navy); font-size: 23px; font-weight: 850;
+      letter-spacing: -.8px; line-height: 1.2;
+    }
+    .brand-name span, .footer-brand span { color: var(--green); }
+    .brand-sub { font-size: 11px; color: var(--muted); letter-spacing: .3px; }
+    .nav-links {
+      display: flex; align-items: center; gap: 26px;
+      color: #435675; font-size: 14px; font-weight: 650;
+    }
+    .nav-links a:hover, .footer-links a:hover { color: var(--blue); }
+    .menu-toggle {
+      display: none; border: 1px solid var(--line); background: white;
+      border-radius: 10px; padding: 8px 12px; color: var(--navy);
+      font-size: 21px; cursor: pointer;
+    }
+
+    .hero {
+      position: relative; overflow: hidden; padding: 82px 0 76px;
+      background:
+        radial-gradient(circle at 88% 18%, #D6F2D2 0, transparent 25%),
+        radial-gradient(circle at 8% 85%, #D8EDFF 0, transparent 30%),
+        linear-gradient(120deg, #F5FAFF, #FFFFFF 65%);
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-content { max-width: 760px; }
+    .eyebrow {
+      color: var(--green-dark); text-transform: uppercase;
+      letter-spacing: 2px; font-size: 11px; font-weight: 850;
+    }
+    h1 {
+      margin: 15px 0 8px; color: var(--navy);
+      font-size: clamp(42px, 7vw, 66px); line-height: 1.08;
+      letter-spacing: -3px;
+    }
+    h1 span { color: var(--green); }
+    .tagline {
+      color: var(--navy); font-size: clamp(18px, 3vw, 23px);
+      font-weight: 650; margin: 12px 0 16px;
+    }
+    .hero-copy {
+      max-width: 690px; color: #536783; font-size: 17px;
+      margin: 0 0 27px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; }
+    .pill {
+      background: white; border: 1px solid #DCEBDA; color: var(--navy);
+      border-radius: 999px; padding: 7px 15px; font-size: 13px; font-weight: 700;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 12px 22px; border-radius: 11px; font-size: 14px;
+      font-weight: 750; transition: .2s ease;
+    }
+    .btn-primary { background: var(--navy); color: white; }
+    .btn-primary:hover { background: var(--blue); transform: translateY(-2px); }
+    .btn-secondary { background: white; border: 1px solid #D5E5F5; color: var(--navy); }
+    .btn-secondary:hover { border-color: var(--green); }
+
+    main { padding: 52px 0 70px; }
+    section.doc-section { padding: 25px 0; scroll-margin-top: 95px; }
+    .section-heading { text-align: center; max-width: 650px; margin: 0 auto 32px; }
+    .section-heading h2 {
+      color: var(--navy); font-size: clamp(26px, 4vw, 34px);
+      letter-spacing: -1px; margin: 8px 0;
+    }
+    .section-heading p { color: var(--muted); margin: 0; }
+
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .feature-card {
+      padding: 25px; border: 1px solid var(--line); border-radius: 18px;
+      background: white; box-shadow: var(--shadow); transition: .2s ease;
+    }
+    .feature-card:hover { transform: translateY(-4px); border-color: #CDE5F8; }
+    .feature-icon {
+      width: 48px; height: 48px; display: grid; place-items: center;
+      border-radius: 14px; background: var(--pale); font-size: 23px; margin-bottom: 15px;
+    }
+    .feature-card h3 { color: var(--navy); margin: 0 0 7px; font-size: 17px; }
+    .feature-card p { color: #64748B; font-size: 14px; margin: 0; }
+
+    .privacy-highlight {
+      background: linear-gradient(120deg, #F0F8FF, #F1FAEF);
+      border: 1px solid #DCEBDD; border-radius: 22px; padding: 30px;
+      display: flex; align-items: flex-start; gap: 20px;
+    }
+    .privacy-icon {
+      flex-shrink: 0; width: 52px; height: 52px; display: grid;
+      place-items: center; background: white; border-radius: 15px; font-size: 25px;
+    }
+    .privacy-highlight h3 { color: var(--navy); margin: 0 0 6px; font-size: 20px; }
+    .privacy-highlight p { color: #536783; margin: 0; font-size: 14px; }
+
+    .card {
+      background: white; border: 1px solid var(--line); border-radius: 22px;
+      padding: 34px; box-shadow: var(--shadow);
+    }
+    .card-soft { background: #F8FBFF; border-color: #DCEBFA; box-shadow: none; }
+    .card h2 {
+      margin: 6px 0 8px; color: var(--navy);
+      font-size: clamp(24px, 3vw, 32px); letter-spacing: -1px;
+    }
+    .meta { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
+    .card h3 { margin: 22px 0 6px; color: var(--navy); font-size: 17px; }
+    .card p { color: #364B68; margin: 0 0 12px; }
+    .guide-steps { margin: 14px 0 0; padding-left: 22px; }
+    .guide-steps li { margin-bottom: 12px; color: #364B68; }
+    .guide-steps strong { color: var(--navy); }
+    .notice {
+      margin-top: 22px; padding: 15px 18px; border-left: 3px solid var(--green);
+      background: var(--green-pale); border-radius: 0 12px 12px 0;
+      color: var(--navy); font-size: 14px;
+    }
+    .card a { color: var(--blue); font-weight: 700; }
+
+    footer { padding: 30px 0; border-top: 1px solid var(--line); background: #F8FBFF; }
+    .footer-inner {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 20px; color: var(--muted); font-size: 13px;
+    }
+    .footer-brand { color: var(--navy); font-weight: 850; font-size: 19px; }
+    .footer-tag { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; font-weight: 650; color: #435675; }
+
+    @media (max-width: 760px) {
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 650px) {
+      .container { width: min(100% - 32px, 1080px); }
+      .nav { min-height: 68px; }
+      .brand-icon { width: 42px; height: 42px; }
+      .brand-name { font-size: 21px; }
+      .menu-toggle { display: block; }
+      .nav-links {
+        display: none; position: absolute; top: 68px; left: 0; right: 0;
+        padding: 14px 20px 20px; background: white;
+        border-bottom: 1px solid var(--line); flex-direction: column;
+        align-items: flex-start; gap: 4px;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 9px 0; width: 100%; }
+      .hero { padding: 60px 0 55px; }
+      .hero-copy { font-size: 15px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .feature-card { padding: 22px; }
+      .privacy-highlight { padding: 22px; gap: 14px; }
+      .card { padding: 24px 20px; border-radius: 18px; }
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+    }
+	.logo-icon {
+	  width: 72px;
+	  height: 72px;
+	  object-fit: contain;
+	  display: block;
+	}
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="#top" aria-label="WeightNest home">
+        <!--<div class="brand-icon" aria-hidden="true">-->
+		<img
+  src="assets/ic_launcher.webp"
+  alt="WeightNest logo"
+  class="logo-icon"
+/>
+<!--</div>-->
+        <div>
+          <div class="brand-name">Weight<span>Nest</span></div>
+          <div class="brand-sub">by ASKTech</div>
+        </div>
+      </a>
+
+      <button class="menu-toggle" aria-label="Toggle navigation"
+        aria-expanded="false" aria-controls="navLinks">☰</button>
+
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#user-guide">User Guide</a>
+        <a href="#privacy-policy">Privacy</a>
+        <a href="#terms-of-service">Terms</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="container">
+      <div class="hero-content">
+        <div class="eyebrow">A Simple Family Record-Keeping App</div>
+        <h1>Weight<span>Nest</span></h1>
+        <div class="tagline">Your family's wellness, in one place.</div>
+
+        <p class="hero-copy">
+          WeightNest (<code>in.asktech.wt</code>) from ASKTech is a simple
+          family weight-recording application designed to help you organise
+          and maintain body measurement records for multiple family members.
+          Add profiles for yourself, your spouse, children, parents and other
+          loved ones. Record weight, height, and keep
+          measurement history organised in one convenient place.
+          No complicated calculations, health predictions or unnecessary
+          recommendations – just straightforward record keeping.
+        </p>
+
+        <div class="pill-row">
+          <span class="pill">Multiple family members</span>
+          <span class="pill">Weight history</span>
+          <!--<span class="pill">kg &amp; lbs support</span>-->
+          <span class="pill">CSV export</span>
+          <span class="pill">Simple record keeping</span>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#features">Explore Features →</a>
+          <a class="btn btn-secondary" href="#user-guide">How to Use</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div class="container">
+      <section class="doc-section" id="features">
+        <div class="section-heading">
+          <div class="eyebrow">Simple. Personal. Convenient.</div>
+          <h2>Keep Your Family's Records Together</h2>
+          <p>
+            A straightforward way to maintain body measurement records
+            for the people who matter to you.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon">👨‍👩‍👧‍👦</div>
+            <h3>Multiple Family Members</h3>
+            <p>
+              Add and maintain separate profiles for yourself, your spouse,
+              children, parents and other family members within the app.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">⚖️</div>
+            <h3>Weight Tracking</h3>
+            <p>
+              Record each member's body weight with the corresponding date
+              and maintain a history of weigh-ins over time.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">📏</div>
+            <h3>Personal Details</h3>
+            <p>
+              Maintain height and age information for each
+              family member alongside their weight records.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">📅</div>
+            <h3>Measurement History</h3>
+            <p>
+              Revisit previously recorded measurements and keep
+              historical entries organised for each member.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">📁</div>
+            <h3>CSV Export &amp; Sharing</h3>
+            <p>
+              Export records as CSV files, then choose an available
+              application to share the file or save it to your phone.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3>On-Device Records</h3>
+            <p>
+              Family profiles and measurement records are stored locally
+              on your device. WeightNest does not operate an ASKTech
+              cloud account or records database.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="doc-section">
+        <div class="privacy-highlight">
+          <div class="privacy-icon">🛡️</div>
+          <div>
+            <h3>Your Records, Your Control</h3>
+            <p>
+              WeightNest is designed around simple, on-device record keeping.
+              Your family profiles and measurements are maintained on your
+              device, without an ASKTech cloud account or server database.
+              WeightNest does not provide its own automatic cloud backup.
+              When you export records, you choose whether to share or save
+              the CSV file using another application.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section">
+        <article class="card card-soft">
+          <div class="eyebrow">Our Philosophy</div>
+          <h2>Keep Recording. Analyse Your Way.</h2>
+          <p>
+            We believe tracking your family's weight should be simple.
+            WeightNest focuses on helping you maintain organised records
+            without overwhelming you with complicated calculations,
+            predictions or health recommendations.
+          </p>
+          <p>
+            Want to understand long-term trends, compare measurements
+            or perform a detailed analysis? Export your records as a CSV
+            file and use any AI assistant or spreadsheet application
+            you prefer.
+          </p>
+          <p>
+            You choose the tools. You decide what to analyse.
+            WeightNest takes care of keeping your records organised.
+          </p>
+          <div class="notice">
+            <strong>Our approach:</strong>
+            We focus on recording and organising information,
+            not interpreting it or making medical recommendations.
+          </div>
+        </article>
+      </section>
+
+      <section class="doc-section" id="user-guide">
+        <article class="card card-soft">
+          <div class="eyebrow">Getting Started</div>
+          <h2>How to Use WeightNest</h2>
+          <p class="meta">Last updated: December 23, 2026</p>
+          <p>
+            Getting started with WeightNest is simple. Follow these steps
+            to maintain your family's personal measurement records.
+          </p>
+
+          <ol class="guide-steps">
+            <li>
+              <strong>Add family members:</strong>
+              Create profiles for yourself, your spouse, children, parents
+              or other family members within the app.
+            </li>
+            <li>
+              <strong>Enter personal information:</strong>
+              Maintain each member's height, age and other
+              supported profile information.
+            </li>
+            <li>
+              <strong>Record weight measurements:</strong>
+              Add weight entries with their corresponding dates whenever
+              you want to save a new measurement.
+            </li>
+            <li>
+              <strong>Review previous records:</strong>
+              Revisit historical measurements and keep a chronological
+              record of each family member's entries.
+            </li>
+            <li>
+              <strong>Export and share CSV files:</strong>
+              Export your records and choose an available application
+              to share the file or save it to your phone. WeightNest
+              does not retain an exported copy by default.
+            </li>
+            <li>
+              <strong>Analyse your data externally:</strong>
+              If you need detailed analysis, use your exported CSV file
+              with your preferred AI assistant or spreadsheet application.
+            </li>
+          </ol>
+
+          <div class="notice">
+            <strong>A gentle reminder:</strong>
+            WeightNest is a personal record-keeping application.
+            It does not diagnose medical conditions, prescribe treatments,
+            or provide diet, nutrition or workout plans. It is not a
+            substitute for professional medical advice.
+          </div>
+        </article>
+      </section>
+
+      <section class="doc-section" id="privacy-policy">
+        <article class="card">
+          <div class="eyebrow">Legal &amp; Transparency</div>
+          <h2>Privacy Policy</h2>
+          <p class="meta">
+            Effective date: December 23, 2026 ·
+            Package: <code>in.asktech.wt</code>
+          </p>
+
+          <p>
+            ASKTech values your privacy. WeightNest is designed as a
+            straightforward family record-keeping application.
+            This policy explains how information is handled when
+            you use the application.
+          </p>
+
+          <h3>1. Information You Enter</h3>
+          <p>
+            WeightNest allows you to add family members and maintain
+            personal information such as body weight, height and date
+            of birth. Information entered into the application is stored
+            locally on your device. ASKTech does not operate a cloud
+            account or server database to store these records.
+          </p>
+
+          <h3>2. No Automatic Cloud Backup</h3>
+          <p>
+            WeightNest does not provide its own automatic cloud
+            synchronisation or backup service for family records.
+            Your records are maintained locally on your device.
+            Clearing application data, uninstalling the application
+            or resetting your device may result in loss of locally
+            stored records. Device-level backup behaviour, if any,
+            is governed by Android and your device settings.
+          </p>
+
+          <h3>3. CSV Export and Sharing</h3>
+          <p>
+            WeightNest allows you to export records as CSV files.
+            During export, Android presents available options to share
+            the file with another application or save it to a location
+            you choose. WeightNest does not retain a separate exported
+            file by default. Once shared or saved, the exported file is
+            managed by the destination application or location you select.
+          </p>
+          <p>
+            You are responsible for protecting exported files,
+            particularly when they contain personal information
+            about children or other family members.
+          </p>
+
+          <h3>4. Advertising Services</h3>
+          <p>
+            WeightNest integrates Google AdMob to display banner
+            advertisements. Google AdMob and its SDK may process
+            information such as device identifiers, advertising
+            identifiers, IP address, diagnostics and advertising
+            interactions, depending on the SDK version, configuration,
+            consent choices and applicable settings. This processing
+            is carried out by the advertising provider under its
+            applicable policies. ASKTech does not use family weight
+            records for advertising purposes.
+          </p>
+          <p>
+            For more information, please review
+            <a href="https://policies.google.com/privacy"
+               target="_blank" rel="noopener noreferrer">Google's Privacy Policy</a>.
+          </p>
+
+          <h3>5. Permissions and Network Access</h3>
+          <p>
+            WeightNest does not request Android runtime permissions
+            for its core record-keeping functionality. The permissions
+            and network capabilities present in an installed version
+            may also depend on integrated third-party SDKs and the
+            final Android application manifest.
+          </p>
+
+          <h3>6. External AI and Data Analysis</h3>
+          <p>
+            WeightNest does not provide built-in AI analysis.
+            Users who wish to perform detailed analysis can export
+            their records and independently choose an AI assistant
+            or other application. Any information shared with an
+            external service is subject to that service's own privacy
+            policy and terms. Review exported information before
+            sharing it, especially when it contains children's or
+            other family members' personal information.
+          </p>
+
+          <h3>7. Children's Information</h3>
+          <p>
+            WeightNest can be used by a parent or guardian to maintain
+            records for children as part of family record keeping.
+            Parents or guardians should manage children's information
+            responsibly and ensure that exported or shared records
+            are appropriately protected.
+          </p>
+
+          <h3>8. Contact</h3>
+          <p>
+            For privacy-related questions or concerns, contact ASKTech Team:
+            <a href="mailto:asktech24x7@gmail.com">asktech24x7@gmail.com</a>.
+          </p>
+        </article>
+      </section>
+
+      <section class="doc-section" id="terms-of-service">
+        <article class="card">
+          <div class="eyebrow">Legal &amp; Usage</div>
+          <h2>Terms of Service</h2>
+          <p class="meta">
+            Effective date: December 23, 2026 ·
+            Package: <code>in.asktech.wt</code>
+          </p>
+
+          <h3>1. Purpose of the Application</h3>
+          <p>
+            WeightNest is a family-oriented personal record-keeping
+            application developed by ASKTech. It allows users to
+            maintain profiles for multiple family members and record
+            body measurements such as weight and height.
+          </p>
+
+          <h3>2. No Medical Advice or Health Recommendations</h3>
+          <p>
+            WeightNest is intended solely for recording and organising
+            personal measurements. It does not provide medical
+            assessments, diagnoses, treatment recommendations,
+            diet plans, workout plans or health predictions.
+            Information stored in the application should not be
+            considered medical advice. Consult a qualified healthcare
+            professional for medical advice and health-related decisions.
+          </p>
+
+          <h3>3. Family Records and User Responsibility</h3>
+          <p>
+            Users are responsible for the accuracy of information
+            entered into the application and for ensuring that they
+            have appropriate authority to maintain records belonging
+            to other family members, particularly children.
+          </p>
+
+          <h3>4. Data Storage and Backups</h3>
+          <p>
+            Records are maintained locally on the user's device.
+            WeightNest does not provide its own automatic cloud
+            backup service. Users are responsible for exporting
+            and maintaining separate copies of important records
+            if required. Device-level backup behaviour is governed
+            by Android and device settings.
+          </p>
+
+          <h3>5. CSV Export and External Services</h3>
+          <p>
+            Users may export records and share them with other
+            applications or services. ASKTech is not responsible
+            for how third-party applications process information
+            after users choose to share their exported files.
+          </p>
+
+          <h3>6. Advertisements</h3>
+          <p>
+            WeightNest integrates Google AdMob for banner
+            advertisements. Advertisement delivery and related
+            data processing are subject to the applicable
+            third-party policies and terms.
+          </p>
+
+          <h3>7. Updates and Availability</h3>
+          <p>
+            ASKTech may modify, improve, update or discontinue
+            application features from time to time. These terms
+            may also be revised periodically. Continued use after an update reflects acceptance of the revised terms.
+          </p>
+
+          <h3>8. Disclaimer and Limitation of Liability</h3>
+          <p>
+            WeightNest is provided on an "as is" and "as available"
+            basis, without warranties of uninterrupted availability,
+            error-free operation or permanent data retention.
+            To the extent permitted by applicable law, ASKTech shall
+            not be liable for indirect or consequential losses
+            arising from use of the application.
+          </p>
+
+          <h3>9. Contact</h3>
+          <p>
+            For questions regarding these terms, contact ASKTech Team:
+            <a href="mailto:asktech24x7@gmail.com">asktech24x7@gmail.com</a>.
+          </p>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-brand">ASK<span>Tech</span></div>
+        <span class="footer-tag">Ask. Build. Innovate, 24×7.</span>
+      </div>
+      <div class="footer-links">
+        <a href="#top">Home</a>
+        <a href="#user-guide">User Guide</a>
+        <a href="#privacy-policy">Privacy Policy</a>
+        <a href="#terms-of-service">Terms</a>
+      </div>
+      <div>© <span id="year"></span> ASKTech. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <script>
+    const menuButton = document.querySelector('.menu-toggle');
+    const navLinks = document.querySelector('.nav-links');
+
+    menuButton.addEventListener('click', () => {
+      const isOpen = navLinks.classList.toggle('open');
+      menuButton.setAttribute('aria-expanded', String(isOpen));
+      menuButton.textContent = isOpen ? '×' : '☰';
+    });
+
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        menuButton.setAttribute('aria-expanded', 'false');
+        menuButton.textContent = '☰';
+      });
+    });
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
